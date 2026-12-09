@@ -5,6 +5,8 @@ import { getEngine } from '@/audio/AudioEngine'
 import { decodeSubtitleBytes, toVtt } from '@/utils/subtitles'
 import { formatTime } from '@/utils/format'
 import { cn } from '@/utils/cn'
+import { lookToFilter } from '@/utils/videoLook'
+import { useVideoLook } from '@/hooks/useVideoLook'
 import { Icon, Logo } from '@/components/ui/Icon'
 import { PlayerTools } from './PlayerTools'
 
@@ -32,6 +34,7 @@ export function VideoStage({ player: p, track }: { player: PlayerApi; track: Tra
   const [scrub, setScrub] = useState<number | null>(null)
   const [menu, setMenu] = useState(false)
   const [intro, setIntro] = useState(false)
+  const look = useVideoLook()
   const hasPicture = (track.width ?? 1) > 0
   const subtitle = track.subtitle
 
@@ -58,6 +61,7 @@ export function VideoStage({ player: p, track }: { player: PlayerApi; track: Tra
   }, [engine])
 
   useEffect(() => { engine.getVideoElement().poster = track.cover ?? '' }, [engine, track.cover, track.id])
+  useEffect(() => { engine.getVideoElement().style.filter = lookToFilter(look) }, [engine, look])
   useEffect(() => { engine.getVideoElement().style.objectFit = fill ? 'cover' : 'contain' }, [engine, fill])
 
   // субтитры, привязанные к треку (.srt в Windows-1251 тоже читаются)
