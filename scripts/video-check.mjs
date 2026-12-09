@@ -43,5 +43,14 @@ ok('Windows-1251', decodeSubtitleBytes(cp1251) === 'Привет', decodeSubtitl
 const u16 = new Uint8Array([0xff, 0xfe, 0x1f, 0x04, 0x40, 0x04]).buffer // «Пр»
 ok('UTF-16 LE с BOM', decodeSubtitleBytes(u16) === 'Пр')
 
+// цветокоррекция картинки
+const L = await import('../src/utils/videoLook.ts')
+ok('Оригинал → фильтр none', L.lookToFilter(L.LOOK_ORIGINAL) === 'none')
+ok('Фильм (по умолчанию) → brightness/contrast/saturate', L.lookToFilter(L.LOOK_DEFAULT) === 'brightness(104%) contrast(110%) saturate(122%)', L.lookToFilter(L.LOOK_DEFAULT))
+ok('Мусор в настройках → значения по умолчанию', L.sameLook(L.sanitizeLook('x'), L.LOOK_DEFAULT) && L.sameLook(L.sanitizeLook({ brightness: 'a', contrast: NaN }), L.LOOK_DEFAULT))
+const clampd = L.sanitizeLook({ brightness: 999, contrast: -5, saturation: 500 })
+ok('Значения ограничиваются диапазоном', clampd.brightness === 150 && clampd.contrast === 70 && clampd.saturation === 200, JSON.stringify(clampd))
+ok('Все пресеты в допустимых пределах', L.LOOK_PRESETS.every(p => L.sameLook(L.sanitizeLook(p.look), p.look)))
+
 if (fails) { console.error(`\n${fails} проверок не прошло`); process.exit(1) }
 console.log('\nВсе проверки видео пройдены')
