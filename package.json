@@ -1,0 +1,90 @@
+{
+  "name": "aura-video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AURA VIDEO — видеоплеер с пространственным звуком",
+  "author": "AURA VIDEO",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/copy-ffmpeg.mjs",
+    "predev": "node scripts/copy-ffmpeg.mjs",
+    "prebuild": "node scripts/copy-ffmpeg.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check:codecs": "node --experimental-strip-types scripts/codecs-check.mjs",
+    "check:video": "node --experimental-strip-types scripts/video-check.mjs",
+    "check:dsp": "node --experimental-strip-types scripts/dsp-check.mjs",
+    "check:logic": "node --experimental-strip-types scripts/logic-check.mjs",
+    "check:graph": "node scripts/graph-check.mjs",
+    "check": "npm run check:video && npm run check:dsp && npm run check:logic && npm run check:graph && npm run check:features && npm run check:stage7 && npm run check:enhancer && npm run check:autoeq && npm run check:codecs",
+    "check:features": "node --experimental-strip-types scripts/features-check.mjs",
+    "check:enhancer": "node --experimental-strip-types scripts/enhancer-check.mjs",
+    "check:stage7": "node --experimental-strip-types scripts/stage7-check.mjs",
+    "check:autoeq": "node --experimental-strip-types scripts/autoeq-check.mjs",
+    "electron": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "dist:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "@ffmpeg/core": "^0.12.6",
+    "@ffmpeg/ffmpeg": "^0.12.10",
+    "@ffmpeg/util": "^0.12.1",
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "clsx": "^2.1.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.45",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.5.2",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.3"
+  },
+  "build": {
+    "appId": "com.aura.video",
+    "productName": "AURA VIDEO",
+    "copyright": "AURA VIDEO",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "AURA-VIDEO-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "language": "1049"
+    }
+  }
+}
