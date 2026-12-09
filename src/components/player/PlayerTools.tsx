@@ -2,6 +2,8 @@ import type { PlayerApi } from '@/hooks/usePlayer'
 import { SLEEP_MINUTES, SLEEP_FADE_TIME } from '@/utils/sleep'
 import { formatTime } from '@/utils/format'
 import { cn } from '@/utils/cn'
+import { LOOK_PRESETS, LOOK_RANGE, sameLook, setVideoLook, type VideoLook } from '@/utils/videoLook'
+import { useVideoLook } from '@/hooks/useVideoLook'
 
 const SPEEDS = [0.75, 1, 1.25, 1.5]
 const chip = (on: boolean) => cn('min-h-9 rounded-full border px-3 py-1.5 text-xs transition-colors', on ? 'border-brand-400/70 bg-brand-600/25 text-brand-200' : 'border-white/20 text-white/80 hover:bg-white/10')
@@ -10,8 +12,24 @@ const fmtSpeed = (v: number) => `${Number.isInteger(v * 10) ? v.toFixed(1) : v.t
 /** Скорость и таймер сна: содержимое всплывающего меню на картинке плеера. */
 export function PlayerTools({ player: p }: { player: PlayerApi }) {
   const { sleep } = p
+  const look = useVideoLook()
+  const part = (k: keyof VideoLook, v: number) => setVideoLook({ ...look, [k]: v })
+  const rows: { k: keyof VideoLook; label: string }[] = [{ k: 'brightness', label: 'Яркость' }, { k: 'contrast', label: 'Контраст' }, { k: 'saturation', label: 'Насыщенность' }]
   return (
     <div className="space-y-5">
+      <section aria-label="Картинка">
+        <div className="mb-2 flex items-center justify-between"><h3 className="section-label">Картинка</h3></div>
+        <div className="flex flex-wrap gap-2">
+          {LOOK_PRESETS.map(pr => <button key={pr.id} onClick={() => setVideoLook(pr.look)} aria-pressed={sameLook(look, pr.look)} className={chip(sameLook(look, pr.look))}>{pr.label}</button>)}
+        </div>
+        {rows.map(r => (
+          <label key={r.k} className="mt-3 block">
+            <span className="flex items-center justify-between text-xs text-white/80"><span>{r.label}</span><span className="tabular-nums text-brand-300">{look[r.k]}%</span></span>
+            <input type="range" aria-label={r.label} min={LOOK_RANGE[r.k].min} max={LOOK_RANGE[r.k].max} step={1} value={look[r.k]} onChange={e => part(r.k, Number(e.target.value))} className="mt-1" />
+          </label>))}
+        <p className="mt-1.5 text-[11px] text-white/55">Меняет только изображение, не файл. Настройки запоминаются.</p>
+      </section>
+
       <section aria-label="Скорость">
         <div className="mb-2 flex items-center justify-between"><h3 className="section-label">Скорость</h3><span className="text-xs tabular-nums text-brand-300">{fmtSpeed(p.speed)}</span></div>
         <div className="flex flex-wrap gap-2">
